@@ -118,7 +118,7 @@ dashboard/
 │       ├── index.js        # React entry point
 │       └── [other config files]
 │
-├── README.md               # This file
+|__ README.md              # This file
 ```
 
 ---

@@ -138,15 +138,17 @@ function BarChart({ data, color=P.violet, showLabel }) {
   const max = Math.max(...data.map(d=>d.value),1);
   
   return (
-    <div style={{display:"flex",alignItems:"flex-end",gap:5,height:"100%",padding:"6px 2px 24px",overflow:"hidden"}}>
+    <div style={{display:"flex",alignItems:"flex-end",gap:5,height:"100%",padding:"6px 2px 24px",overflow:"visible"}}>
       {data.slice(0,12).map((d,i)=>(
         <div key={i} style={{flex:1,display:"flex",flexDirection:"column",alignItems:"center",gap:3,minWidth:0,position:"relative"}}
           onMouseEnter={()=>setHovIdx(i)} onMouseLeave={()=>setHovIdx(null)}>
           {showLabel && <span style={{fontSize:7,color:"#94a3b8",whiteSpace:"nowrap"}}>{d.value.toFixed(0)}</span>}
-          <div title={`${d.label}: ${d.value.toFixed(0)}`} style={{width:"100%",background:`linear-gradient(180deg,${CHART_PALETTE[i%CHART_PALETTE.length]},${CHART_PALETTE[i%CHART_PALETTE.length]}99)`,borderRadius:"4px 4px 0 0",height:`${(d.value/max)*100}%`,minHeight:3,boxShadow:hovIdx===i?`0 0 8px ${CHART_PALETTE[i%CHART_PALETTE.length]}88`:`0 0 4px ${CHART_PALETTE[i%CHART_PALETTE.length]}33`,transition:"all 0.2s cubic-bezier(.4,0,.2,1)",cursor:"pointer"}}/>
+          <div style={{width:"100%",background:`linear-gradient(180deg,${CHART_PALETTE[i%CHART_PALETTE.length]},${CHART_PALETTE[i%CHART_PALETTE.length]}99)`,borderRadius:"4px 4px 0 0",height:`${(d.value/max)*100}%`,minHeight:3,boxShadow:hovIdx===i?`0 0 8px ${CHART_PALETTE[i%CHART_PALETTE.length]}88`:`0 0 4px ${CHART_PALETTE[i%CHART_PALETTE.length]}33`,transition:"all 0.2s cubic-bezier(.4,0,.2,1)",cursor:"pointer"}}/>
           <span style={{fontSize:7,color:P.muted,textAlign:"center",maxWidth:"100%",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",transition:"color 0.2s",color:hovIdx===i?P.text:P.muted}}>{d.label.slice(0,8)}</span>
-          {hovIdx===i && <div style={{position:"absolute",bottom:"calc(100% + 8px)",left:"50%",transform:"translateX(-50%)",background:P.card,color:P.text,padding:"6px 12px",borderRadius:6,fontSize:10,fontWeight:600,whiteSpace:"nowrap",border:`1px solid ${P.border}`,zIndex:1000,boxShadow:"0 4px 16px rgba(0,0,0,0.4)"}}>
-            {d.label}: {d.value.toFixed(0)}
+          {hovIdx===i && <div style={{position:"absolute",bottom:"calc(100% + 14px)",left:"50%",transform:"translateX(-50%)",background:P.card,color:P.text,padding:"8px 14px",borderRadius:7,fontSize:11,fontWeight:600,whiteSpace:"nowrap",border:`1px solid ${P.border}`,zIndex:1000,boxShadow:"0 4px 16px rgba(0,0,0,0.5)",display:"flex",flexDirection:"column",alignItems:"center",gap:2}}>
+            <div style={{fontWeight:700,color:CHART_PALETTE[i%CHART_PALETTE.length]}}>{d.label}</div>
+            <div style={{fontSize:10,color:P.muted}}>Value: {d.value.toFixed(1)}</div>
+            <div style={{width:0,height:0,borderLeft:"5px solid transparent",borderRight:"5px solid transparent",borderTop:`5px solid ${P.card}`,marginTop:2}}/>
           </div>}
         </div>
       ))}
@@ -155,6 +157,7 @@ function BarChart({ data, color=P.violet, showLabel }) {
 }
 
 function LineChart({ data, color=P.cyan, showLabel, filled }) {
+  const [hovIdx, setHovIdx] = useState(null);
   if (!data?.length) return <NoData/>;
   const pts = data.slice(0,12);
   const max=Math.max(...pts.map(d=>d.value),1), min=Math.min(...pts.map(d=>d.value),0), rng=max-min||1;
@@ -164,15 +167,28 @@ function LineChart({ data, color=P.cyan, showLabel, filled }) {
   const area = `${path} L${mp[mp.length-1].x},${H+pad} L${mp[0].x},${H+pad} Z`;
   const lg = `lg${color.replace("#","")}`;
   return (
-    <svg viewBox={`0 0 ${W} ${H+pad}`} style={{width:"100%",height:"100%"}}>
-      <defs>
-        <linearGradient id={lg} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={color} stopOpacity="0.4"/><stop offset="100%" stopColor={color} stopOpacity="0"/></linearGradient>
-        <filter id="glow2"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      </defs>
-      {filled && <path d={area} fill={`url(#${lg})`}/>}
-      <path d={path} fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" filter="url(#glow2)"/>
-      {mp.map((p,i)=><g key={i}><circle cx={p.x} cy={p.y} r="4" fill={P.card} stroke={color} strokeWidth="2"/>{showLabel&&<text x={p.x} y={p.y-8} fontSize="7" fill="#94a3b8" textAnchor="middle">{p.value.toFixed(0)}</text>}</g>)}
-    </svg>
+    <div style={{position:"relative"}}>
+      <svg viewBox={`0 0 ${W} ${H+pad}`} style={{width:"100%",height:"100%"}}>
+        <defs>
+          <linearGradient id={lg} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={color} stopOpacity="0.4"/><stop offset="100%" stopColor={color} stopOpacity="0"/></linearGradient>
+          <filter id="glow2"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        </defs>
+        {filled && <path d={area} fill={`url(#${lg})`}/>}
+        <path d={path} fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" filter="url(#glow2)"/>
+        {mp.map((p,i)=><g key={i} onMouseEnter={()=>setHovIdx(i)} onMouseLeave={()=>setHovIdx(null)} style={{cursor:"pointer"}}>
+          <circle cx={p.x} cy={p.y} r={hovIdx===i?"5.5":"4"} fill={P.card} stroke={color} strokeWidth={hovIdx===i?"2.5":"2"} style={{transition:"all 0.2s"}}/>
+          {showLabel&&<text x={p.x} y={p.y-8} fontSize="7" fill="#94a3b8" textAnchor="middle">{p.value.toFixed(0)}</text>}
+        </g>)}
+        {hovIdx!==null && mp[hovIdx] && (
+          <g>
+            <line x1={mp[hovIdx].x} y1={0} x2={mp[hovIdx].x} y2={H+pad} stroke={color} strokeWidth="1" opacity="0.3" strokeDasharray="3,3" pointerEvents="none"/>
+            <rect x={mp[hovIdx].x-30} y={mp[hovIdx].y-32} width="60" height="24" rx="4" fill={P.card} stroke={P.border} strokeWidth="1" pointerEvents="none"/>
+            <text x={mp[hovIdx].x} y={mp[hovIdx].y-16} fontSize="10" fontWeight="600" fill={color} textAnchor="middle" pointerEvents="none">{mp[hovIdx].label}</text>
+            <text x={mp[hovIdx].x} y={mp[hovIdx].y-7} fontSize="9" fill={P.muted} textAnchor="middle" pointerEvents="none">{mp[hovIdx].value.toFixed(1)}</text>
+          </g>
+        )}
+      </svg>
+    </div>
   );
 }
 
@@ -185,24 +201,32 @@ function PieChart({ data, showLegend }) {
   const polar=(cx,cy,r,a)=>({x:cx+r*Math.cos((a-90)*Math.PI/180),y:cy+r*Math.sin((a-90)*Math.PI/180)});
   const cx=75,cy=75,r=60,ri=28;
   return (
-    <div style={{display:"flex",alignItems:"center",height:"100%",gap:10}}>
-      <svg viewBox="0 0 150 150" style={{width:showLegend?"48%":"100%",height:"100%",flexShrink:0}}>
-        {slices.map((s,i)=>{
-          const s1=polar(cx,cy,r,s.start),e1=polar(cx,cy,r,s.start+s.angle),s2=polar(cx,cy,ri,s.start+s.angle),e2=polar(cx,cy,ri,s.start),lg=s.angle>180?1:0;
-          return <path key={i} d={`M${s1.x.toFixed(1)},${s1.y.toFixed(1)} A${r},${r},0,${lg},1,${e1.x.toFixed(1)},${e1.y.toFixed(1)} L${s2.x.toFixed(1)},${s2.y.toFixed(1)} A${ri},${ri},0,${lg},0,${e2.x.toFixed(1)},${e2.y.toFixed(1)} Z`} fill={s.color} stroke={P.card} strokeWidth="2" onMouseEnter={()=>setHovIdx(i)} onMouseLeave={()=>setHovIdx(null)} style={{filter:hovIdx===i?`drop-shadow(0 0 6px ${s.color})`:`drop-shadow(0 0 2px ${s.color}22)`,transition:"all 0.2s",cursor:"pointer",opacity:hovIdx===i?1:0.85}}/>;
-        })}
-        <circle cx={cx} cy={cy} r={ri-1} fill={P.card}/>
-        <text x={cx} y={cy-3} fontSize="11" fill={P.text} textAnchor="middle" fontWeight="800">{data.length}</text>
-        <text x={cx} y={cy+9} fontSize="7" fill={P.muted} textAnchor="middle">groups</text>
-      </svg>
+    <div style={{display:"flex",alignItems:"center",height:"100%",gap:10,position:"relative"}}>
+      <div style={{position:"relative",width:showLegend?"48%":"100%",height:"100%",flexShrink:0}}>
+        <svg viewBox="0 0 150 150" style={{width:"100%",height:"100%"}}>
+          {slices.map((s,i)=>{
+            const s1=polar(cx,cy,r,s.start),e1=polar(cx,cy,r,s.start+s.angle),s2=polar(cx,cy,ri,s.start+s.angle),e2=polar(cx,cy,ri,s.start),lg=s.angle>180?1:0;
+            return <path key={i} d={`M${s1.x.toFixed(1)},${s1.y.toFixed(1)} A${r},${r},0,${lg},1,${e1.x.toFixed(1)},${e1.y.toFixed(1)} L${s2.x.toFixed(1)},${s2.y.toFixed(1)} A${ri},${ri},0,${lg},0,${e2.x.toFixed(1)},${e2.y.toFixed(1)} Z`} fill={s.color} stroke={P.card} strokeWidth="2" onMouseEnter={()=>setHovIdx(i)} onMouseLeave={()=>setHovIdx(null)} style={{filter:hovIdx===i?`drop-shadow(0 0 8px ${s.color})`:` drop-shadow(0 0 2px ${s.color}22)`,transition:"all 0.2s",cursor:"pointer",opacity:hovIdx===i?1:0.85}}/>;
+          })}
+          <circle cx={cx} cy={cy} r={ri-1} fill={P.card}/>
+          <text x={cx} y={cy-3} fontSize="11" fill={P.text} textAnchor="middle" fontWeight="800">{data.length}</text>
+          <text x={cx} y={cy+9} fontSize="7" fill={P.muted} textAnchor="middle">groups</text>
+        </svg>
+        {hovIdx!==null && slices[hovIdx] && (
+          <div style={{position:"absolute",top:"50%",left:"50%",transform:"translate(-50%,-50%)",background:P.surface,border:`2px solid ${slices[hovIdx].color}`,padding:"8px 12px",borderRadius:8,pointerEvents:"none",textAlign:"center",zIndex:100}}>
+            <div style={{fontSize:11,fontWeight:700,color:slices[hovIdx].color}}>{slices[hovIdx].label}</div>
+            <div style={{fontSize:10,color:P.muted,marginTop:2}}>{slices[hovIdx].value.toFixed(1)} ({((slices[hovIdx].value/total)*100).toFixed(1)}%)</div>
+          </div>
+        )}
+      </div>
       {showLegend && (
         <div style={{flex:1,overflow:"auto",display:"flex",flexDirection:"column",gap:6,maxHeight:"100%"}}>
           {slices.slice(0,8).map((s,i)=>(
-            <div key={i} style={{display:"flex",alignItems:"center",gap:7,padding:"4px 6px",borderRadius:6,cursor:"pointer",background:hovIdx===i?"rgba(255,255,255,0.04)":"transparent",transition:"background 0.15s"}}
+            <div key={i} style={{display:"flex",alignItems:"center",gap:7,padding:"6px 8px",borderRadius:7,cursor:"pointer",background:hovIdx===i?"rgba(255,255,255,0.06)":"transparent",border:hovIdx===i?`1px solid ${s.color}33`:"1px solid transparent",transition:"all 0.15s"}}
               onMouseEnter={()=>setHovIdx(i)} onMouseLeave={()=>setHovIdx(null)}>
-              <div style={{width:10,height:10,borderRadius:3,background:s.color,flexShrink:0,boxShadow:hovIdx===i?`0 0 6px ${s.color}`:"none"}}/>
+              <div style={{width:12,height:12,borderRadius:3,background:s.color,flexShrink:0,boxShadow:hovIdx===i?`0 0 8px ${s.color}`:"none",transition:"all 0.2s"}}/>
               <span style={{fontSize:11,color:P.muted,flex:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",transition:"color 0.15s",color:hovIdx===i?P.text:P.muted}}>{s.label}</span>
-              <span style={{fontSize:11,color:s.color,fontWeight:700,flexShrink:0}}>{((s.value/total)*100).toFixed(0)}%</span>
+              <span style={{fontSize:10,color:s.color,fontWeight:700,flexShrink:0,minWidth:48,textAlign:"right"}}>{((s.value/total)*100).toFixed(0)}%</span>
             </div>
           ))}
         </div>
@@ -212,15 +236,33 @@ function PieChart({ data, showLegend }) {
 }
 
 function ScatterChart({ data, color=P.amber }) {
+  const [hovIdx, setHovIdx] = useState(null);
   if (!data?.length) return <NoData/>;
   const xs=data.map(d=>d.x),ys=data.map(d=>d.y);
   const xMn=Math.min(...xs),xMx=Math.max(...xs)||1,yMn=Math.min(...ys),yMx=Math.max(...ys)||1;
   const W=280,H=105,pad=10;
   const tx=v=>pad+((v-xMn)/(xMx-xMn||1))*(W-2*pad);
   const ty=v=>H-pad-((v-yMn)/(yMx-yMn||1))*(H-2*pad);
+  const hovData = hovIdx !== null ? data[hovIdx] : null;
+  const hx = hovData ? tx(hovData.x) : 0;
+  const hy = hovData ? ty(hovData.y) : 0;
+  
   return (
     <svg viewBox={`0 0 ${W} ${H}`} style={{width:"100%",height:"100%"}}>
-      {data.slice(0,50).map((d,i)=><circle key={i} cx={tx(d.x)} cy={ty(d.y)} r="4.5" fill={color} fillOpacity="0.7" style={{filter:`drop-shadow(0 0 3px ${color})`}}/>)}
+      {data.slice(0,50).map((d,i)=>(
+        <g key={i} onMouseEnter={()=>setHovIdx(i)} onMouseLeave={()=>setHovIdx(null)} style={{cursor:"pointer"}}>
+          <circle cx={tx(d.x)} cy={ty(d.y)} r={hovIdx===i?"6":"4.5"} fill={color} fillOpacity={hovIdx===i?"0.9":"0.7"} style={{transition:"all 0.2s",filter:`drop-shadow(0 0 ${hovIdx===i?6:3}px ${color})`}}/>
+        </g>
+      ))}
+      {hovData && (
+        <g>
+          <line x1={hx} y1={0} x2={hx} y2={H} stroke={color} strokeWidth="1" opacity="0.3" strokeDasharray="2,2"/>
+          <line x1={0} y1={hy} x2={W} y2={hy} stroke={color} strokeWidth="1" opacity="0.3" strokeDasharray="2,2"/>
+          <rect x={hx-40} y={hy-28} width="80" height="26" rx="4" fill={P.card} stroke={P.border} strokeWidth="1.5"/>
+          <text x={hx} y={hy-16} fontSize="9" fontWeight="600" fill={color} textAnchor="middle">X: {hovData.x.toFixed(1)}</text>
+          <text x={hx} y={hy-6} fontSize="9" fontWeight="600" fill={color} textAnchor="middle">Y: {hovData.y.toFixed(1)}</text>
+        </g>
+      )}
     </svg>
   );
 }
@@ -728,7 +770,7 @@ function ConfigCanvas({ widgets, setWidgets, orders, onSave, onBack }) {
           )}
         </div>
       </div>
-      {editW&&<SettingsPanel widget={editW} onClose={()=>setEditW(null)} onSave={u=>{updateWidgets(widgets.map(w=>w.id===u.id?u:w));setEditW(null);}}/>}
+      {editW&&<SettingsPanel widget={editW} onClose={()=>setEditW(null)} onSave={u=>{updateWidgets(widgets.map(w=>w.id===u.id?u:w));setLayout(layout.map(l=>l.i===u.id?{...l,w:Math.min(u.width||3,12),h:Math.max(u.height||4,2)}:l));setEditW(null);}}/>}
       {confirmDel&&<ConfirmDialog title="Delete Widget?" desc="This widget will be permanently removed from the canvas." onClose={()=>setConfirmDel(null)} onConfirm={()=>{updateWidgets(widgets.filter(w=>w.id!==confirmDel));setConfirmDel(null);}}/>}
     </div>
   );

@@ -119,8 +119,6 @@ dashboard/
 │       └── [other config files]
 │
 ├── README.md               # This file
-├── REQUIREMENTS_VERIFICATION.md  # Feature compliance checklist
-└── DESIGN_SYSTEM.md        # Design tokens and theming
 ```
 
 ---
